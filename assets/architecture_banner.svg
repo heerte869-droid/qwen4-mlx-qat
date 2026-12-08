@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="55%" stop-color="#111a33"/>
+      <stop offset="100%" stop-color="#0a1326"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16213e" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="440" rx="18" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="438" rx="17" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Top Header -->
+  <text x="48" y="64" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="34" font-weight="800" fill="#f8fafc">Qwen4-35B-A3B · Native-BF16 Pure-KL QAT (5.2-bit MLX)</text>
+  <text x="48" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#94a3b8">Zero 3-bit expert crushing  ·  Zero FP16→BF16 scale drift  ·  Lossless 1M BF16 KV ready on 48 GB Apple Silicon</text>
+  <rect x="48" y="112" width="1104" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <!-- KPI Row -->
+  <g transform="translate(48, 134)">
+    <rect width="260" height="96" rx="12" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <text x="20" y="30" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#38bdf8">PEAK DECODE (M5 PRO 48 GB)</text>
+    <text x="20" y="68" font-family="-apple-system, sans-serif" font-size="34" font-weight="800" fill="#f8fafc">247.4 <tspan font-size="16" fill="#94a3b8">tok/s</tspan></text>
+    <text x="20" y="86" font-family="-apple-system, sans-serif" font-size="12" fill="#94a3b8">Splash v1.7.7 + BF16 DFlash2 @ 128K</text>
+  </g>
+
+  <g transform="translate(329, 134)">
+    <rect width="260" height="96" rx="12" fill="url(#cardBg)" stroke="#34d399" stroke-opacity="0.45"/>
+    <text x="20" y="30" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#34d399">DEEPSWE v1.1 (HTTPX DOCKER)</text>
+    <text x="20" y="68" font-family="-apple-system, sans-serif" font-size="34" font-weight="800" fill="#f8fafc">108/108 <tspan font-size="16" fill="#34d399">PASS</tspan></text>
+    <text x="20" y="86" font-family="-apple-system, sans-serif" font-size="12" fill="#94a3b8">1,404/1,404 P2P · 14m 40s (-38.2%)</text>
+  </g>
+
+  <g transform="translate(610, 134)">
+    <rect width="260" height="96" rx="12" fill="url(#cardBg)" stroke="#818cf8" stroke-opacity="0.45"/>
+    <text x="20" y="30" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#a5b4fc">SPLASH RESIDENT RAM</text>
+    <text x="20" y="68" font-family="-apple-system, sans-serif" font-size="34" font-weight="800" fill="#f8fafc">22.52 <tspan font-size="16" fill="#94a3b8">GiB</tspan></text>
+    <text x="20" y="86" font-family="-apple-system, sans-serif" font-size="12" fill="#94a3b8">11.94 GiB N-gram PLE streamed via SSD</text>
+  </g>
+
+  <g transform="translate(891, 134)">
+    <rect width="261" height="96" rx="12" fill="url(#cardBg)" stroke="#f59e0b" stroke-opacity="0.45"/>
+    <text x="20" y="30" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#fbbf24">PRECISION INTEGRITY</text>
+    <text x="20" y="68" font-family="-apple-system, sans-serif" font-size="32" font-weight="800" fill="#f8fafc">0 <tspan font-size="16" fill="#94a3b8">F16 ·</tspan> 0 <tspan font-size="16" fill="#94a3b8">3-bit</tspan></text>
+    <text x="20" y="86" font-family="-apple-system, sans-serif" font-size="12" fill="#94a3b8">93.97% BF16 teacher Top-1 agreement</text>
+  </g>
+
+  <!-- Tiered Allocation Strip -->
+  <text x="48" y="266" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#e2e8f0">Verified Mixed-Precision Allocation (56.823B Logical Params · 34.466 GiB Disk · 5.210 Effective bpw)</text>
+
+  <g transform="translate(48, 282)">
+    <!-- 4-bit MoE (43.93%) -> 485px -->
+    <rect x="0" y="0" width="485" height="58" rx="8" fill="#1e3a5f" stroke="#38bdf8" stroke-width="1"/>
+    <text x="16" y="25" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">4-bit g64 (43.93% · 13.08 GiB)</text>
+    <text x="16" y="45" font-family="-apple-system, sans-serif" font-size="12" fill="#bae6fd">30 Non-Sensitive MoE Layers (8,9,11,13-39) + MTP · Zero 3-bit</text>
+
+    <!-- N-gram PLE (36.04%) -> 397px -->
+    <rect x="493" y="0" width="320" height="58" rx="8" fill="#1e293b" stroke="#64748b" stroke-dasharray="5,3" stroke-width="1.2"/>
+    <text x="509" y="25" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">4-bit g32 PLE (36.04% · SSD)</text>
+    <text x="509" y="45" font-family="-apple-system, sans-serif" font-size="12" fill="#94a3b8">11.92 GiB streamed on NVMe (~0.21 GiB RAM)</text>
+
+    <!-- 6-bit KL-QAT (16.65%) -> 184px -->
+    <rect x="821" y="0" width="194" height="58" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+    <text x="833" y="25" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#ecfdf5">6-bit KL-QAT (16.65%)</text>
+    <text x="833" y="45" font-family="-apple-system, sans-serif" font-size="11.5" fill="#a7f3d0">310 Dense + Top-10 MoE</text>
+
+    <!-- 8-bit + BF16 (3.38%) -> 81px -->
+    <rect x="1023" y="0" width="81" height="58" rx="8" fill="#4c1d95" stroke="#c084fc" stroke-width="1.2"/>
+    <text x="1032" y="25" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#faf5ff">8b+BF16</text>
+    <text x="1032" y="45" font-family="-apple-system, sans-serif" font-size="11" fill="#e9d5ff">Head+Vis</text>
+  </g>
+
+  <!-- Bottom Footer -->
+  <text x="48" y="388" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.5" fill="#7dd3fc">$ python3 -m qwen4_mlx_qat.audit --repo Bill09219/Qwen4-35B-A3B-QAT-5.2bit-MLX --drift-sim</text>
+  <text x="48" y="414" font-family="-apple-system, sans-serif" font-size="13" fill="#64748b">Independently verifiable in ~2 seconds via HTTP Range Safetensors header inspection (0 GB weight download required) · Apache-2.0</text>
+</svg>

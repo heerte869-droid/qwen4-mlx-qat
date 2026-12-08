@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390">
+  <defs>
+    <linearGradient id="bBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="barBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="390" rx="16" fill="url(#bBg)"/>
+  <rect x="1" y="1" width="1198" height="388" rx="15" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Left Panel: DeepSWE v1.1 -->
+  <text x="44" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="800" fill="#f8fafc">DeepSWE v1.1 Agentic Coding (httpx Docker)</text>
+  <text x="44" y="72" font-family="-apple-system, sans-serif" font-size="13" fill="#94a3b8">Apple M5 Pro 48 GB · 108 Hidden F2P + 1,404 P2P Tests</text>
+
+  <!-- Row 1: Ours -->
+  <text x="44" y="114" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#34d399">Qwen4-QAT-5.2bit (Splash + BF16 KV + DFlash2)</text>
+  <rect x="44" y="124" width="510" height="34" rx="7" fill="#1e293b"/>
+  <rect x="44" y="124" width="510" height="34" rx="7" fill="url(#barGreen)"/>
+  <text x="58" y="146" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800" fill="#022c22">108 / 108 (100% PASS)  ·  71 steps  ·  14m 40s</text>
+
+  <!-- Row 2: QAT v1 -->
+  <text x="44" y="192" font-family="-apple-system, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">Earlier QAT v1 (3-bit compressed · oMLX)</text>
+  <rect x="44" y="202" width="510" height="34" rx="7" fill="#1e293b"/>
+  <rect x="44" y="202" width="495" height="34" rx="7" fill="#6366f1" fill-opacity="0.75"/>
+  <text x="58" y="224" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">105 / 108 (97.2% · FAIL)  ·  81 steps  ·  23m 44s</text>
+
+  <!-- Row 3: PTQ -->
+  <text x="44" y="270" font-family="-apple-system, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">Community PTQ (oQ4e-mtp · oMLX)</text>
+  <rect x="44" y="280" width="510" height="34" rx="7" fill="#1e293b"/>
+  <rect x="44" y="280" width="434" height="34" rx="7" fill="#ef4444" fill-opacity="0.75"/>
+  <text x="58" y="302" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#fef2f2">92 / 108 (85.2% · FAIL)  ·  84 steps  ·  37m 37s</text>
+
+  <text x="44" y="352" font-family="-apple-system, sans-serif" font-size="12.5" fill="#94a3b8">Binary task reward requires 100% F2P + 100% P2P pass. Only 5.2-bit KL-QAT passes.</text>
+
+  <!-- Divider -->
+  <line x1="600" y1="34" x2="600" y2="356" stroke="#334155" stroke-width="1"/>
+
+  <!-- Right Panel: Long Context Throughput -->
+  <text x="640" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="800" fill="#f8fafc">32K–512K Multi-Hop Repo Suite (71/71 PASS)</text>
+  <text x="640" y="72" font-family="-apple-system, sans-serif" font-size="13" fill="#94a3b8">Lossless BF16 KV in RAM (up to 569K) · Thinking OFF · Peak tok/s</text>
+
+  <!-- 32K -->
+  <text x="640" y="114" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#e2e8f0">32K Context  (20/20 PASS · TTFT ~0.14s)</text>
+  <rect x="640" y="124" width="510" height="28" rx="6" fill="#1e293b"/>
+  <rect x="640" y="124" width="453" height="28" rx="6" fill="url(#barBlue)"/>
+  <text x="654" y="143" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#082f49">155 – 220 tok/s</text>
+
+  <!-- 128K -->
+  <text x="640" y="182" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#38bdf8">128K Context  (17/17 PASS · TTFT 0.15s)</text>
+  <rect x="640" y="192" width="510" height="28" rx="6" fill="#1e293b"/>
+  <rect x="640" y="192" width="510" height="28" rx="6" fill="url(#barGreen)"/>
+  <text x="654" y="211" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#022c22">247.4 tok/s peak (4-node multi-hop JSON)</text>
+
+  <!-- 256K -->
+  <text x="640" y="250" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#e2e8f0">256K Context  (17/17 PASS · TTFT 0.16s)</text>
+  <rect x="640" y="260" width="510" height="28" rx="6" fill="#1e293b"/>
+  <rect x="640" y="260" width="472" height="28" rx="6" fill="url(#barBlue)"/>
+  <text x="654" y="279" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#082f49">131 – 229 tok/s</text>
+
+  <!-- 512K -->
+  <text x="640" y="318" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#e2e8f0">512K Context  (17/17 PASS · TTFT 0.21–0.28s)</text>
+  <rect x="640" y="328" width="510" height="28" rx="6" fill="#1e293b"/>
+  <rect x="640" y="328" width="307" height="28" rx="6" fill="#818cf8"/>
+  <text x="654" y="347" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800" fill="#eef2ff">120 – 149 tok/s (lossless BF16)</text>
+</svg>

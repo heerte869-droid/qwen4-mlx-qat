@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwen4-mlx-qat"
+version = "0.1.0"
+description = "Zero-drift native-BF16 Pure-KL QAT recipe, zero-download MLX safetensors auditor, and auto-tuned Apple Silicon Splash+DFlash2 launcher for Qwen4-35B-A3B."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.9"
+authors = [
+  {name = "Bill09219 / heerte869-droid"}
+]
+keywords = ["mlx", "apple-silicon", "qwen4", "qat", "quantization", "splash", "dflash2", "bf16"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+qat = ["torch>=2.3.0"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+qwen4-mlx-audit = "qwen4_mlx_qat.audit:main"
+qwen4-mlx-launch = "qwen4_mlx_qat.launch:main"
+qwen4-mlx-bench = "qwen4_mlx_qat.bench:main"
+
+[project.urls]
+Homepage = "https://github.com/heerte869-droid/qwen4-mlx-qat"
+Repository = "https://github.com/heerte869-droid/qwen4-mlx-qat"
+Weights = "https://huggingface.co/Bill09219/Qwen4-35B-A3B-QAT-5.2bit-MLX"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["qwen4_mlx_qat*"]

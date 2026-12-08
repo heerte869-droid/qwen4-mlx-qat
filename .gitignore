@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+splash_ssd_cache/
+Qwen4-35B-A3B-QAT-5.2bit-MLX/
+Qwen4-35B-A3B-Dflash2/
