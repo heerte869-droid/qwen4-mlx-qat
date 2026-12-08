@@ -33,6 +33,28 @@
 
 ---
 
+## 全网 8 大主流 `Qwen4-35B-A3B` MLX 量化实扫对比（零下载 HTTP Range 体检）
+
+以下全部数据均可直接通过 `python3 -m qwen4_mlx_qat.audit --repo <repo>` 在 2 秒内复现验证：
+
+| HuggingFace MLX 仓库 | 磁盘总计 | Splash 常驻内存* | 6-bit + 8-bit 保护参数量 | 3-bit 模块 | MTP 头 | 量化方式 |
+|---|---:|---:|---:|---:|:---:|:---:|
+| **[`Bill09219/QAT-5.2bit-MLX`](https://huggingface.co/Bill09219/Qwen4-35B-A3B-QAT-5.2bit-MLX)（本仓库）** | **`34.47 GiB`** | **`~22.73 GiB`** | **`10.88B`**（`9.46B` 6b + `1.42B` 8b） | **`0`** | 保留 (`0.48 GiB`) | **Pure-KL QAT** |
+| `unsloth/Qwen4-35B-A3B-MLX-4bit` | `33.01 GiB` | `~22.47 GiB` | **`0.00B`**（35.53B 全压平 4-bit） | `0` | 保留 (`0.51 GiB`) | 纯 PTQ |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | `32.80 GiB` | `~21.06 GiB` | `2.71B`（`0.51B` 6b + `2.20B` 8b） | `0` | 保留 (`0.48 GiB`) | 纯 PTQ |
+| `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | `45.37 GiB` | `~28.87 GiB` | `35.73B` | `0` | 保留 (`0.66 GiB`) | 纯 PTQ |
+| `mlx-community/Qwen4-35B-A3B-4bit` | `29.95 GiB` | `~19.42 GiB` | `0.00B` | `0` | **已裁切 (`0`)** | 纯 PTQ |
+| `mlx-community/Qwen4-35B-A3B-6bit` | `42.87 GiB` | `~27.56 GiB` | `34.99B` | `0` | **已裁切 (`0`)** | 纯 PTQ |
+| `mlx-community/Qwen4-35B-A3B-oQ3e-mtp` | `28.74 GiB` | `~17.01 GiB` | `2.15B` | **`120`** | 保留 (`0.45 GiB`) | 纯 PTQ |
+| `mlx-community/Qwen4-35B-A3B-oQ8e-mtp` | `57.79 GiB` | `~36.52 GiB` | `35.86B` | `0` | 保留 (`0.85 GiB`) | 纯 PTQ |
+
+- **比 `unsloth/MLX-4bit` 仅多占 `266 MB` 常驻内存（`22.73` vs `22.47 GiB`）**，即可多换取 **`10.88B` 个 6-bit/8-bit 原生 BF16 KL-QAT 高精度参数**；
+- **比 `mlx-community/oQ4e-mtp` 仅多 `1.67 GiB` 内存**，高精度参数翻 **4 倍**（`10.88B` vs `2.71B`），DeepSWE 从 `92/108 FAIL` 跃升至 **`108/108 PASS`**；
+- **比 `mlx-community/oQ6e-mtp` 省下 `6.14 GiB` 内存**，且完整保留 MTP 与原版 BF16 视觉编码器；
+- **运行时兼容**：标准 MLX affine Safetensors 格式，支持 **Splash**（48 GB Mac 推荐，PLE 盘换内存省 12 GB）、**`oMLX`**、**`mlx-lm`** 及支持 `qwen4_moe` 的 **LM Studio MLX 后端**（64 GB+ Mac 亦可直接全量驻留内存运行）。
+
+---
+
 ## 快速上手
 
 ### 1. 无需下载 37 GB 权重，2 秒远程审计任意 MLX 模型精度

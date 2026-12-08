@@ -35,6 +35,31 @@ Because **[Splash](https://github.com/incoai/splash)** streams the 12.8 GB (`11.
 
 ---
 
+## Live Audit Comparison: Top 8 `Qwen4-35B-A3B` MLX Repos on HuggingFace
+
+Audited directly from live Safetensors headers via `qwen4-mlx-audit --repo <repo>` (zero weight downloads):
+
+| HuggingFace MLX Repo | Total Disk | Splash Resident RAM* | 6-bit + 8-bit Protected Params | 3-bit Modules | MTP Head | Training |
+|---|---:|---:|---:|---:|:---:|:---:|
+| **[`Bill09219/Qwen4-35B-A3B-QAT-5.2bit-MLX`](https://huggingface.co/Bill09219/Qwen4-35B-A3B-QAT-5.2bit-MLX)** | **`34.47 GiB`** | **`~22.73 GiB`** | **`10.88B`** (`9.46B` 6b + `1.42B` 8b) | **`0`** | Yes (`0.48 GiB`) | **Pure-KL QAT** |
+| `unsloth/Qwen4-35B-A3B-MLX-4bit` | `33.01 GiB` | `~22.47 GiB` | **`0.00B`** (all `35.53B` flat 4-bit) | `0` | Yes (`0.51 GiB`) | PTQ only |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | `32.80 GiB` | `~21.06 GiB` | `2.71B` (`0.51B` 6b + `2.20B` 8b) | `0` | Yes (`0.48 GiB`) | PTQ only |
+| `mlx-community/Qwen4-35B-A3B-oQ6e-mtp` | `45.37 GiB` | `~28.87 GiB` | `35.73B` | `0` | Yes (`0.66 GiB`) | PTQ only |
+| `mlx-community/Qwen4-35B-A3B-4bit` | `29.95 GiB` | `~19.42 GiB` | `0.00B` | `0` | **Dropped (`0`)** | PTQ only |
+| `mlx-community/Qwen4-35B-A3B-6bit` | `42.87 GiB` | `~27.56 GiB` | `34.99B` | `0` | **Dropped (`0`)** | PTQ only |
+| `mlx-community/Qwen4-35B-A3B-oQ3e-mtp` | `28.74 GiB` | `~17.01 GiB` | `2.15B` | **`120`** | Yes (`0.45 GiB`) | PTQ only |
+| `mlx-community/Qwen4-35B-A3B-oQ8e-mtp` | `57.79 GiB` | `~36.52 GiB` | `35.86B` | `0` | Yes (`0.85 GiB`) | PTQ only |
+
+<sub>*Splash resident RAM = Backbone + BF16 Vision (`0.88 GiB`) + MTP + `~0.21 GiB` PLE SSD row cache. All 8 repos above use native BF16 scales (`0` F16 tensors).</sub>
+
+**Key takeaways from the live audit**:
+- **Only `+0.26 GiB` (+266 MB) more RAM than `unsloth/MLX-4bit` (`22.73` vs `22.47 GiB`)** buys **`+10.88B` parameters upgraded to 6-bit/8-bit Dual-Blackwell Pure-KL QAT** instead of flat 4-bit PTQ.
+- **Only `+1.67 GiB` more RAM than `mlx-community/oQ4e-mtp`** buys **4× more high-precision (6/8-bit) parameters** (`10.88B` vs `2.71B`) + Pure-KL QAT (`108/108` DeepSWE PASS vs `92/108` FAIL).
+- **`6.14 GiB` lighter in RAM than `mlx-community/oQ6e-mtp`** (`22.73` vs `28.87 GiB`), keeping plenty of headroom for lossless 569K BF16 KV cache on 48 GB Macs while preserving MTP (`0.48 GiB`) and BF16 Vision (`0.88 GiB`).
+- **Runtime compatibility**: Standard MLX affine Safetensors format — runs on **[Splash](https://github.com/incoai/splash)** (recommended on 48 GB Macs for 12 GB PLE SSD offloading + DFlash2), **`oMLX`**, **`mlx-lm`**, and any **LM Studio / MLX** runtime supporting `qwen4_moe` (64 GB+ Macs can also load the full 34.47 GiB directly in RAM without PLE offloading).
+
+---
+
 ## 1. Verify Any MLX Checkpoint in 2 Seconds (Zero-Download Auditor)
 
 You do **not** have to trust any model card — or download 37 GB of weights first.  
