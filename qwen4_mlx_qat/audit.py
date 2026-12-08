@@ -513,6 +513,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     target = parser.add_mutually_exclusive_group()
     target.add_argument(
         "--repo",
+        "--hf-repo",
+        dest="repo",
         default=DEFAULT_HF_REPO,
         help=f"HuggingFace repo id to audit remotely via HTTP Range requests (default: {DEFAULT_HF_REPO}).",
     )
