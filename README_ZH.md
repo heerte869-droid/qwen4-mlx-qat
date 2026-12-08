@@ -85,4 +85,22 @@ python3 -m qwen4_mlx_qat.bench --base-url http://127.0.0.1:18800/v1
 
 ---
 
+## 48 GB Mac 实机黄金参数（Splash v1.7.7 + DSH）与真实速度口径
+
+> 完整 JSON 预设见 [`configs/dsh_splash_presets.json`](configs/dsh_splash_presets.json)，以下参数已在 Apple M5 Pro 48 GB 上跑通 128K/256K 单文件 38KB Three.js「海边便利店微缩场景」与纯 SVG+JS「鹈鹕骑自行车」。
+
+### 1. Splash 桌面端 / CLI 关键防坑设置（48 GB 推荐）
+- **KV 精度 (`--kv-format`)**：务必设为 **`bf16`（16-bit 无损）**，不要留在 GUI 默认 `8-bit`（48 GB 纯内存可驻留 `569,344` token，超出自动无缝溢写 NVMe SSD 至 1M；固定运行时 `25.03 GiB`，硬上限 `36.44 GiB`）。
+- **递归状态 (`--cached-states`)**：务必设为 **`exact`（`fp32` 精确保存）**——Qwen4 有 30/40 层为 GDN 线性递归注意力，超长前端生成压 8-bit 容易累积语法漂移。
+- **并发与草稿**：1M 窗口下建议并发 **`1`**（如需 **2 并发**，将 `--max-context` 降至 `512K` 即可自动解锁）；明确挂载 **`RadixArk/Qwen4-35B-A3B-Dflash2`**（`387 MiB`），建议加 `--idle-release off --persistent-cache --max-cache-disk 32G`。
+- **采样与思考预算**：`temperature=0.6`、`top_p=0.95`、`top_k=20`、`--thinking-token-budget 4096`、**`presence_penalty=0.0`**（不要全局加高重复惩罚，否则会拉低 `DFlash2` 接受率；写近千行单文件前端时避免在纯聊天窗口开 `High` 无上限思考 + `temp=1.0` 盲写，推荐接入 **DSH** 这类带 `node --check` 语法校验的 Agent 工具）。
+
+### 2. 真实毫秒级会话速度拆解（为什么写代码 255 tok/s、重思考 85 tok/s？）
+- **写 Three.js 代码块（`47.6K–54.6K`）**：纯解码 **`195–255.4 tok/s`**（结构化代码每步可验过 4–6 token）；
+- **单轮写 `16,697` token HTML / `9,084` token SVG**：**`137.5–144.7 tok/s`**（鹈鹕全轮均速 `136.0 tok/s`）；
+- **开放式发散构思 `<think>` 或贴图视觉评审（`75K–92K`）**：天然回落至 **`85–110 tok/s`**（M4 Pro `273 GB/s` 在 `High` 思考下约 `75–95 tok/s` 属正常物理规律，并非降速）；
+- **62 步超长多模态会话（`11.5K → 116K`，`74,797` token + `15+` 次识图）**：端到端均速稳在 **`101–118 tok/s`**。
+
+---
+
 详细技术参数、QAT 配方参考实现（[`qwen4_mlx_qat/qat_recipe.py`](qwen4_mlx_qat/qat_recipe.py)）与完整评测表请参阅 **[English README](README.md)**。

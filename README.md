@@ -131,6 +131,22 @@ Measured locally on **Apple M5 Pro 48 GB** (`Splash v1.7.7`, `--kv-format bf16`,
 | **32K–512K Multi-Hop Repo Assertions** (Thinking OFF) | **`71 / 71` (`100%`)** | `0.14–0.28s` | **`247.4 tok/s`** peak @ 128K | Lossless BF16 KV in RAM up to `569K` → `1M` via SSD spill |
 | **Multimodal Vision** (`1024×768` PNG) | Bit-exact BF16 | `~1.05s` E2E | — | Untouched BF16 Vision Encoder (`0.893 GB`) |
 
+### Real-World Speed Breakdown: Writing Code vs. Divergent `<think>` (`DFlash2`)
+
+From live millisecond-timestamped agent sessions on **Apple M5 Pro 48 GB** (`Splash v1.7.7`, `--kv-format bf16`, `--cached-states exact`, `DFlash2`):
+
+| Session Stage | Context | Pure Decode | E2E (incl. TTFT) | Workload |
+|---|---:|---:|---:|---|
+| Three.js code block (`step 15`) | `47.6K` | **`255.4 tok/s`** | `193.3 tok/s` | Structured code generation (brief think) |
+| Three.js code block (`step 16`) | `54.6K` | **`195.0 tok/s`** | `190.7 tok/s` | Structured code generation |
+| 38 KB single-file HTML (`step 3`) | `15.9K` | **`137.5 tok/s`** | `137.4 tok/s` | Single-shot `16,697`-token Three.js scene |
+| Pelican SVG+JS (`step 1`) | `9.2K` | **`144.7 tok/s`** | `140.0 tok/s` | `9,084`-token IK animation (`136.0 tok/s` turn avg) |
+| Open-ended design `<think>` (`step 1`) | `11.5K` (cold) | `86.9 tok/s` | `76.0 tok/s` | High-entropy creative planning + `7.02s` cold prefill |
+| Multimodal visual review (`steps 30–43`) | `75K–92K` | `85.3–87.0 tok/s` | `79.1–80.8 tok/s` | Screenshot vision encoding (`+1.45s`) + open critique |
+| **Full 62-step multimodal agent run** | **`11.5K → 116K`** | **`108.0 tok/s`** | **`101.0 tok/s`** | `74,797` output tokens + `15+` browser screenshots |
+
+> **Why speeds vary by 2× between code and `<think>`**: Speculative decoding (`DFlash2`) accepts `4–6` tokens/step on structured HTML/JS/JSON (`138–255 tok/s`), whereas high-entropy creative `<think>` naturally drops to `~85–110 tok/s` on M5 Pro (and `~75–95 tok/s` on M4 Pro `273 GB/s`). This is normal speculative-acceptance physics, not throttling.
+
 ---
 
 ## 3. One-Command Auto-Tuned Apple Silicon Launcher
@@ -159,6 +175,48 @@ Verify your live local server's TTFT, decode speed, and deterministic JSON/code/
 ```bash
 python3 -m qwen4_mlx_qat.bench --base-url http://127.0.0.1:18800/v1
 ```
+
+### Verified 48 GB Mac Golden Settings (`Splash` GUI/CLI + `DSH` Coding Agents)
+
+If you use the **Splash Desktop GUI** or connect a coding agent like **DSH (`DeepSeek Harness`)**, use these verified production settings (full JSON preset in [`configs/dsh_splash_presets.json`](configs/dsh_splash_presets.json)):
+
+- **Splash Memory & State Settings (Important for 48 GB Macs!)**:
+  - **KV cache**: **`bf16` (16-bit lossless)** — avoid leaving it on `8-bit` on 48 GB Macs (`569,344` tokens fit in RAM before spilling seamlessly to 1M on SSD; fixed runtime `25.03 GiB`, dynamic KV/state budget `11.41 GiB`, hard ceiling `36.44 GiB`).
+  - **Cached state**: **`exact` (`fp32`)** — Qwen4 uses Gated DeltaNet (GDN) linear-attention recurrent states in `30/40` layers; leaving `Cached state` on `8-bit` increases long-generation syntax drift.
+  - **Concurrency**: **`1`** at `1M` context (or lower `--max-context 512K` to unlock `2` concurrent lanes).
+  - **Draft model**: Explicitly attach **`RadixArk/Qwen4-35B-A3B-Dflash2`** (`387 MiB`), `--idle-release off`, `--persistent-cache`, `--max-cache-disk 32G`.
+  - **Sampling & Thinking**: `temperature=0.6`, `top_p=0.95`, `top_k=20`, `--thinking-token-budget 4096`, **`presence_penalty=0.0`** (avoid global high `presence_penalty` or unbounded `High` thinking + `temp=1.0` when generating 1,000-line single-file HTML/Three.js in raw chat).
+
+<details>
+<summary><strong>Click to copy DSH (<code>cordis.patch.yml</code>) 128K / 256K presets (inherits Splash sampling defaults)</strong></summary>
+
+```yaml
+local-splash:
+  displayName: Local Apple Silicon (Splash Qwen4)
+  api: openai-completions
+  baseURL: http://127.0.0.1:18800/v1
+  compat:
+    thinkingFormat: qwen-chat-template
+    maxTokensField: max_tokens
+  defaultContextWindow: 262144
+  defaultMaxTokens: 32768
+  retryPolicy:
+    mode: normal
+    maxRetries: 3
+  models:
+    - id: Qwen4-35B-A3B-LabQAT-128K
+      name: Qwen4-35B-A3B LabQAT · 128K Fast
+      input: [text, image]
+      contextWindow: 131072
+      maxTokens: 32768
+    - id: Qwen4-35B-A3B-LabQAT-256K
+      name: Qwen4-35B-A3B LabQAT · 256K Default
+      input: [text, image]
+      contextWindow: 262144
+      maxTokens: 32768
+```
+
+</details>
 
 ---
 
@@ -203,6 +261,7 @@ qwen4-mlx-qat/
 │   ├── architecture_banner.svg         # Tiered mixed-precision & PLE streaming overview
 │   └── benchmarks_m5pro.svg            # DeepSWE v1.1 & 32K-512K M5 Pro 48GB benchmarks
 ├── configs/
+│   ├── dsh_splash_presets.json         # Verified 48GB Splash v1.7.7 + DSH 128K/256K presets
 │   └── qwen4_35b_a3b_5p2bit_native_bf16.json
 ├── qwen4_mlx_qat/
 │   ├── audit.py                        # Zero-download remote & local MLX safetensors auditor

@@ -1,0 +1,83 @@
+{
+  "splash_cli_48gb_gold": {
+    "runtime": "Splash v1.7.7 (Apple Silicon 48 GB+ unified memory)",
+    "model_repo": "Bill09219/Qwen4-35B-A3B-QAT-5.2bit-MLX",
+    "draft_repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+    "flags": {
+      "max_context": "1M",
+      "kv_format": "bf16",
+      "cached_states": "exact",
+      "thinking_token_budget": 4096,
+      "idle_release": "off",
+      "max_cache_disk": "32G",
+      "persistent_cache": true,
+      "max_concurrent_requests": "auto (1 lane @ 1M context; lower --max-context to 512K for 2 lanes)",
+      "sampling_default": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0
+      }
+    },
+    "runtime_memory_plan_m5pro_48gb": {
+      "resident_backbone_gib": 21.26,
+      "resident_vision_gib": 0.84,
+      "draft_dflash2_mib": 387,
+      "ple_ssd_row_cache_mib": 215,
+      "fixed_runtime_gib": 25.03,
+      "dynamic_kv_state_budget_gib": 11.41,
+      "hard_memory_ceiling_gib": 36.44,
+      "in_ram_bf16_kv_tokens": 569344,
+      "max_context_with_ssd_spill_tokens": 1048576
+    }
+  },
+  "dsh_provider": {
+    "id": "local-splash",
+    "displayName": "Local Apple Silicon (Splash Qwen4)",
+    "api": "openai-completions",
+    "baseURL": "http://127.0.0.1:18800/v1",
+    "compat": {
+      "thinkingFormat": "qwen-chat-template",
+      "maxTokensField": "max_tokens"
+    },
+    "retryPolicy": {
+      "mode": "normal",
+      "maxRetries": 3
+    }
+  },
+  "dsh_presets": [
+    {
+      "id": "Qwen4-35B-A3B-LabQAT-128K",
+      "name": "Qwen4-35B-A3B LabQAT · 128K Fast",
+      "input": ["text", "image"],
+      "contextWindow": 131072,
+      "max_tokens": 32768,
+      "effective_sampling": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "thinking_token_budget": 4096
+      },
+      "verified_case": "Single-file SVG+JS Pelican bicycle animation (9,084 tokens; 144.7 tok/s decode, 136.0 tok/s E2E)"
+    },
+    {
+      "id": "Qwen4-35B-A3B-LabQAT-256K",
+      "name": "Qwen4-35B-A3B LabQAT · 256K Default",
+      "input": ["text", "image"],
+      "contextWindow": 262144,
+      "max_tokens": 32768,
+      "effective_sampling": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0,
+        "thinking_token_budget": 4096
+      },
+      "verified_case": "Seaside convenience store 38 KB single-file Three.js diorama (62 steps, 15+ vision checks, 11.5K->116K ctx; 255.4 tok/s code peak, 101.0 tok/s E2E avg)"
+    }
+  ]
+}
